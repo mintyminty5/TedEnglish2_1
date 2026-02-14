@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation Skills Quiz App</title>
+    <!-- Lucide Icons for better visuals -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #a855f7;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 100%;
+            position: relative;
+        }
+
+        #progressBar {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .quiz-content {
+            padding: 24px;
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-meta {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            position: relative;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #f5f3ff;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: #ecfdf5;
+        }
+
+        .option.incorrect {
+            border-color: var(--error);
+            background: #fef2f2;
+        }
+
+        .option input {
+            display: none;
+        }
+
+        .option-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .score-badge {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 24px;
+        }
+
+        .score-val { font-size: 40px; font-weight: 800; }
+        .score-total { font-size: 16px; opacity: 0.8; }
+
+        .result-title { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+        .result-desc { color: var(--text-muted); margin-bottom: 30px; line-height: 1.6; }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .header { padding: 30px 20px; }
+            .question-text { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress-container">
+            <div id="progressBar"></div>
+        </div>
+        <div class="header">
+            <h1>Presentation Skills</h1>
+            <p>Montana von Fliss 강의 마스터 코스</p>
+        </div>
+
+        <div class="quiz-content" id="quizContainer">
+            <!-- Questions will be injected by JavaScript -->
+        </div>
+
+        <div class="result-screen" id="resultScreen">
+            <div class="score-badge">
+                <span class="score-val" id="finalScore">0</span>
+                <span class="score-total">/ 10</span>
+            </div>
+            <h2 class="result-title" id="resultTitle">수고하셨습니다!</h2>
+            <p class="result-desc" id="resultDesc">당신의 프레젠테이션 스킬 점수를 확인해보세요.</p>
+            <button class="btn btn-primary" onclick="location.reload()">다시 도전하기</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "According to Montana von Fliss, what role does a speaker take on for their audience?",
+                options: ["An actor performing a role", "A tour guide", "The captain for the journey", "A host waiting for guests"],
+                correct: 2
+            },
+            {
+                q: "What energy level does the speaker suggest aiming for to appear confident?",
+                options: ["Level 3", "Level 5", "Level 11", "Level 8"],
+                correct: 1 // 수정: Level 5 (B)
+            },
+            {
+                q: "What technique is recommended to avoid sounding robotic?",
+                options: ["Making strategic pauses", "Using 'likes' and 'ums'", "Increasing speed", "Reading from a script"],
+                correct: 0
+            },
+            {
+                q: "What is the primary benefit of the 'Superhero Stance'?",
+                options: ["Intimidating the audience", "Shortcut to confident-looking body language", "Helping with memorization", "Professional requirement"],
+                correct: 1
+            },
+            {
+                q: "Which parts should you practice three times when short on time?",
+                options: ["The middle and Q&A", "Slides and transitions", "Complex data points", "The opening and closing"],
+                correct: 3
+            },
+            {
+                q: "Why does the author suggest videoing yourself?",
+                options: ["To check for authentic version of you", "To memorize specific gestures", "To prove you practiced", "To mimic famous speakers"],
+                correct: 0
+            },
+            {
+                q: "What is a 'Silent Sentence' in this context?",
+                options: ["Internal message to override unhelpful thoughts", "Mantra to erase nervousness", "Phrase for long pauses", "Secret code for organizers"],
+                correct: 0
+            },
+            {
+                q: "How does Montana von Fliss define 'stage presence'?",
+                options: ["Loud commanding voice", "Dressing professionally", "The invitation to oneself to be present", "Never feeling nervous"],
+                correct: 2
+            },
+            {
+                q: "What does 'practice with purpose' mean?",
+                options: ["Layering in one new technique at a time", "Perfect word-for-word memorization", "Practicing only when inspired", "Reading notes silently"],
+                correct: 0
+            },
+            {
+                q: "What is the 'gift' you give your audience by acting confident?",
+                options: ["A feeling of safety and relief", "Imperfection-free performance", "Expert knowledge", "Reason to take a CPR class"],
+                correct: 0
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        const quizContainer = document.getElementById('quizContainer');
+
+        function renderQuestion() {
+            const data = quizData[currentIdx];
+            const progress = ((currentIdx) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            quizContainer.innerHTML = `
+                <div class="question-card active">
+                    <span class="question-meta">Question ${currentIdx + 1} of ${quizData.length}</span>
+                    <div class="question-text">${data.q}</div>
+                    <div class="options">
+                        ${data.options.map((opt, i) => `
+                            <div class="option" onclick="handleSelect(${i})">
+                                <span class="option-label">${String.fromCharCode(65 + i)}. ${opt}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="feedback" class="feedback"></div>
+                    <div class="nav-buttons">
+                        <button id="nextBtn" class="btn btn-primary" style="display:none" onclick="nextQuestion()">
+                            ${currentIdx === quizData.length - 1 ? '결과 보기' : '다음 문제'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleSelect(choiceIdx) {
+            const data = quizData[currentIdx];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // Prevent multiple clicks
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+
+            if (choiceIdx === data.correct) {
+                options[choiceIdx].classList.add('correct');
+                feedback.innerHTML = "✨ 정답입니다! 훌륭해요.";
+                feedback.style.background = "#ecfdf5";
+                feedback.style.color = "#065f46";
+                score++;
+            } else {
+                options[choiceIdx].classList.add('incorrect');
+                options[data.correct].classList.add('correct');
+                feedback.innerHTML = `😕 아쉬워요. 정답은 <b>${String.fromCharCode(65 + data.correct)}</b>입니다.`;
+                feedback.style.background = "#fef2f2";
+                feedback.style.color = "#991b1b";
+            }
+
+            feedback.style.display = 'block';
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            if (currentIdx < quizData.length - 1) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('progressBar').style.width = `100%`;
+            quizContainer.style.display = 'none';
+            const screen = document.getElementById('resultScreen');
+            screen.classList.add('active');
+            document.getElementById('finalScore').textContent = score;
+
+            let title, desc;
+            if (score === 10) { title = "완벽합니다! 🏆"; desc = "강의 내용을 완벽하게 마스터하셨네요. 이제 최고의 연사로 거듭날 일만 남았습니다!"; }
+            else if (score >= 7) { title = "훌륭한 성적이에요! 👏"; desc = "프레젠테이션의 핵심 원리들을 아주 잘 이해하고 계시네요."; }
+            else { title = "조금 더 복습해볼까요? 💪"; desc = "핵심 기술들을 다시 한번 살펴보면 실전에서 큰 도움이 될 거예요."; }
+
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultDesc').textContent = desc;
+        }
+
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
